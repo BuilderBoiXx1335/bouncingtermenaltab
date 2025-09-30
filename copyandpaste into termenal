@@ -1,0 +1,42 @@
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+$form = New-Object System.Windows.Forms.Form
+$form.Text = "🌸 Blossom Bounce"
+$form.Width = 200
+$form.Height = 100
+$form.FormBorderStyle = 'None'
+$form.TopMost = $true
+$form.ShowInTaskbar = $false
+
+$label = New-Object System.Windows.Forms.Label
+$label.Text = "Bouncing!"
+$label.Dock = "Fill"
+$label.TextAlign = "MiddleCenter"
+$label.Font = 'Arial,16'
+$form.Controls.Add($label)
+
+# Initial position and velocity
+$x = 300
+$y = 300
+$vx = 5
+$vy = 3
+
+$form.StartPosition = 'Manual'
+$form.Location = New-Object System.Drawing.Point($x, $y)
+$form.Show()
+
+# Manual animation loop
+$screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+
+do {
+    $x += $vx
+    $y += $vy
+
+    # Bounce off edges
+    if ($x + $form.Width -gt $screen.Width -or $x -lt 0) { $vx = -$vx }
+    if ($y + $form.Height -gt $screen.Height -or $y -lt 0) { $vy = -$vy }
+
+    $form.Invoke([Action]{ $form.Location = New-Object System.Drawing.Point($x, $y) })
+    Start-Sleep -Milliseconds 20
+} while ($form.Visible)
